@@ -143,14 +143,22 @@
   }
 
   /* ================= Categoría y hashtags ================= */
+  // Quita tildes y pasa a minúsculas para comparar ("jardin" = "Jardín")
+  const plain = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  // Detecta la categoría por palabras completas (acepta plurales).
+  // Las palabras del nombre cuentan el triple.
   function detectCategory(product) {
-    const text = [product.name, product.desc, ...product.features].join(" ").toLowerCase();
+    const name = plain(product.name);
+    const rest = plain([product.desc, ...product.features].join(" "));
     let best = null, bestScore = 0;
     T.categories.forEach((cat) => {
       let score = 0;
       cat.keywords.forEach((k) => {
-        const re = new RegExp("(^|[^a-záéíóúñü])" + k.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-        if (re.test(text)) score += product.name.toLowerCase().includes(k.toLowerCase()) ? 3 : 1;
+        const re = new RegExp("(^|[^a-z0-9])" + escapeRe(plain(k)) + "(s|es)?(?=$|[^a-z0-9])");
+        if (re.test(name)) score += 3;
+        else if (re.test(rest)) score += 1;
       });
       if (score > bestScore) { bestScore = score; best = cat; }
     });
@@ -389,14 +397,51 @@
   }
 
   /* ================= Tableros Pinterest ================= */
+  const CATEGORY_NAMES = {
+    herramientas: "Herramientas", ajedrez: "Ajedrez y juegos de mesa", navidad: "Navidad", juguetes: "Juguetes",
+    bebe: "Bebé", mascotas: "Mascotas", cocina: "Cocina", tecnologia: "Tecnología", deporte: "Deporte",
+    belleza: "Belleza", joyeria: "Joyería", moda: "Moda", papeleria: "Papelería y oficina", jardin: "Jardín",
+    viaje: "Viaje", coche: "Coche", hogar: "Hogar"
+  };
+  const validBoards = (list) => [...new Set((list || []).map((b) => String(b).replace(/["“”#]/g, "").trim()))]
+    .filter((b) => b && b.split(/\s+/).length <= 3);
+
+  // Ideas sin IA: solo de la categoría detectada (genéricas si no hay ninguna)
   function boardIdeas(product, lang) {
     const cat = detectCategory(product);
-    const list = shuffle([...(cat ? cat.boards[lang] : []), ...shuffle(T.genericBoards[lang]).slice(0, cat ? 2 : 6)]);
-    return [...new Set(list)].filter((b) => b.trim().split(/\s+/).length <= 3).slice(0, 6);
+    return {
+      list: validBoards(shuffle(cat ? cat.boards[lang] : T.genericBoards[lang])).slice(0, 6),
+      source: cat
+        ? `Ideas de la categoría «${CATEGORY_NAMES[cat.id] || cat.id}». Con IA activa se adaptan a tu producto concreto.`
+        : "No se ha reconocido la categoría: ideas generales. Añade más detalles al nombre o activa la IA."
+    };
   }
 
-  function renderBoards(list) {
+  // Ideas con IA según el producto real
+  let boardsRequest = 0;
+  async function suggestBoardsAI(product, lang) {
+    const id = ++boardsRequest;
+    const hint = els.boards.querySelector(".board-source");
+    if (hint) hint.textContent = "✨ La IA está buscando ideas para tu producto…";
+    try {
+      const res = await callAI({ mode: "boards", lang, product: { name: product.name, desc: product.desc, features: product.features } });
+      if (id !== boardsRequest) return; // ya hay una petición más nueva
+      const list = validBoards(res.boards).slice(0, 6);
+      if (list.length >= 3) renderBoards(list, "✨ Ideas sugeridas por IA según tu producto.");
+      else if (hint) hint.textContent = "La IA no devolvió ideas válidas; se muestran las de la categoría.";
+    } catch (err) {
+      if (id === boardsRequest && hint) hint.textContent = "No se pudieron pedir ideas a la IA (" + err.message + "). Se muestran las de la categoría.";
+    }
+  }
+
+  function renderBoards(list, source) {
     els.boards.innerHTML = "";
+    if (source) {
+      const src = document.createElement("p");
+      src.className = "hint board-source";
+      src.textContent = source;
+      els.boards.appendChild(src);
+    }
     const wrap = document.createElement("div");
     wrap.className = "board-list";
     list.forEach((b) => {
@@ -466,7 +511,9 @@
     els.results.innerHTML = "";
     if (note) showResultsNote(note.text, note.ok);
     settings.networks.forEach((n) => renderPost(n, buildPost(n, product, settings), false));
-    renderBoards(boardIdeas(product, settings.lang));
+    const ideas = boardIdeas(product, settings.lang);
+    renderBoards(ideas.list, ideas.source);
+    if (aiAvailable) suggestBoardsAI(product, settings.lang);
     els.aiBox.hidden = !aiAvailable;
     els.aiStatus.textContent = "";
     save();
@@ -484,6 +531,7 @@
     els.ocrBtn.disabled = true;
     els.visionBtn.disabled = true;
     els.results.innerHTML = '<p class="empty">Tus publicaciones aparecerán aquí. Completa los datos y pulsa <strong>Crear mis publicaciones</strong>.</p>';
+    boardsRequest++;
     els.boards.innerHTML = '<p class="empty">Las ideas de tablero aparecerán al crear tus publicaciones.</p>';
     els.imgPromptBox.hidden = els.vidPromptBox.hidden = true;
     els.aiBox.hidden = true;
@@ -829,8 +877,8 @@
         changed++;
       });
       if (Array.isArray(res.boards) && res.boards.length) {
-        const boards = res.boards.map(String).map((b) => b.trim()).filter((b) => b && b.split(/\s+/).length <= 3).slice(0, 6);
-        if (boards.length) renderBoards(boards);
+        const boards = validBoards(res.boards).slice(0, 6);
+        if (boards.length >= 3) { boardsRequest++; renderBoards(boards, "✨ Ideas sugeridas por IA según tu producto."); }
       }
       els.aiStatus.textContent = changed ? "Textos mejorados con IA. Revísalos antes de publicar." : "La IA no devolvió cambios.";
     } catch (err) {

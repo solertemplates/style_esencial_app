@@ -8,7 +8,7 @@ Aplicación web (HTML, CSS y JavaScript sencillos, sin frameworks) pensada para 
 2. **Configurar publicaciones**: idioma, estilo, longitud y redes (Facebook, Instagram, TikTok, YouTube, Pinterest).
 3. **Publicaciones generadas**: una tarjeta por red, editable, con botón **Copiar**. El aviso de afiliado se adapta a la tienda y al idioma, y va justo después de la descripción y antes del enlace. En YouTube el título y la descripción se copian por separado; en Pinterest, el título, la descripción y el enlace.
    - Si el idioma es inglés y la IA está activa, el nombre, la descripción y las características se traducen y se corrigen los errores del OCR antes de crear las publicaciones.
-4. **Ideas de tablero para Pinterest** (máximo 3 palabras). Toca una para copiarla.
+4. **Ideas de tablero para Pinterest** (máximo 3 palabras). Toca una para copiarla. Con IA, se sugieren según el producto real; sin IA, según la categoría detectada por palabras clave (editable en `js/templates.js`).
 5. **Prompt creativo** de imagen y de vídeo para tu herramienta de IA favorita.
 6. **Mejorar con IA (opcional)**: usa OpenAI a través de una función segura en Vercel. Sin clave, la app funciona igual con plantillas.
 

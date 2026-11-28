@@ -326,14 +326,99 @@ window.SE_TEMPLATES = {
   },
 
   /* ---------------------------------------------------------------
-     CATEGORÍAS: se detectan por palabras clave en el nombre,
-     la descripción y las características. Sirven para los hashtags
-     y para las ideas de tablero de Pinterest (máximo 3 palabras).
+     CATEGORÍAS: se detectan por palabras clave (palabras completas,
+     se aceptan plurales) en el nombre, la descripción y las
+     características. Las palabras del nombre cuentan el triple.
+     Si hay empate, gana la categoría que aparece antes en la lista,
+     por eso las más concretas van primero y "hogar" va al final.
+     Sirven para los hashtags y para las ideas de tablero de
+     Pinterest cuando no hay IA (máximo 3 palabras por tablero).
      --------------------------------------------------------------- */
   categories: [
     {
+      id: "herramientas",
+      keywords: ["herramienta", "bolsa de herramientas", "caja de herramientas", "taladro", "destornillador", "atornillador", "martillo", "llave inglesa", "alicate", "sierra", "nivel láser", "cinta métrica", "lijadora", "amoladora", "bricolaje", "ferretería", "taller", "electricista", "fontanero", "carpintero", "mecánico", "tool", "tools", "toolbox", "tool bag", "drill", "screwdriver", "hammer", "wrench", "pliers", "saw", "sander", "workshop", "diy", "contractor", "electrician", "plumber", "carpenter", "mechanic"],
+      tags: { es: ["herramientas", "bricolaje", "taller", "hazlotumismo"], en: ["tools", "diy", "workshop", "toolbox"] },
+      boards: {
+        es: ["Herramientas de trabajo", "Taller organizado", "Bricolaje en casa", "Equipo profesional", "Ideas de bricolaje", "Regalos para manitas"],
+        en: ["Work Tools", "Organized Workshop", "DIY Projects", "Pro Gear", "Tool Storage Ideas", "Gifts for Makers"]
+      }
+    },
+    {
+      id: "ajedrez",
+      keywords: ["ajedrez", "tablero de ajedrez", "piezas de ajedrez", "damas", "juego de mesa", "parchís", "dominó", "backgammon", "rompecabezas", "puzle", "chess", "chessboard", "chess set", "checkers", "board game", "board games", "puzzle", "dominoes"],
+      tags: { es: ["ajedrez", "juegosdemesa", "juegos", "estrategia"], en: ["chess", "boardgames", "chesslover", "gamenight"] },
+      boards: {
+        es: ["Amantes del ajedrez", "Juegos de mesa", "Ajedrez con estilo", "Noches de juego", "Regalos para jugadores", "Juegos de estrategia"],
+        en: ["Chess Lovers", "Board Game Night", "Stylish Chess Sets", "Strategy Games", "Gifts for Gamers", "Classic Games"]
+      }
+    },
+    {
+      id: "navidad",
+      keywords: ["navidad", "navideño", "navideña", "árbol de navidad", "adorno navideño", "belén", "papá noel", "reyes magos", "calendario de adviento", "christmas", "xmas", "santa", "advent", "ornament", "nativity", "holiday"],
+      tags: { es: ["navidad", "decoracionnavideña", "regalosdenavidad", "navidad2026"], en: ["christmas", "christmasdecor", "christmasgifts", "holidayseason"] },
+      boards: {
+        es: ["Navidad mágica", "Decoración navideña", "Regalos de Navidad", "Ideas navideñas", "Mesa de Navidad", "Navidad en casa"],
+        en: ["Magical Christmas", "Christmas Decor", "Christmas Gift Ideas", "Holiday Ideas", "Christmas Table", "Cozy Christmas"]
+      }
+    },
+    {
+      id: "juguetes",
+      keywords: ["juguete", "muñeca", "peluche", "lego", "bloques de construcción", "coche teledirigido", "juego educativo", "montessori", "plastilina", "toy", "toys", "doll", "plush", "building blocks", "rc car", "educational toy", "playset"],
+      tags: { es: ["juguetes", "juegos", "niños", "jugaresaprender"], en: ["toys", "kidstoys", "playtime", "learningthroughplay"] },
+      boards: {
+        es: ["Juguetes favoritos", "Juego y aprendizaje", "Ideas para peques", "Regalos para niños", "Juegos educativos", "Rincón de juegos"],
+        en: ["Favorite Toys", "Play and Learn", "Kids Ideas", "Gifts for Kids", "Educational Toys", "Playroom Ideas"]
+      }
+    },
+    {
+      id: "bebe",
+      keywords: ["bebé", "recién nacido", "pañal", "carrito de bebé", "chupete", "biberón", "cuna", "maternidad", "lactancia", "baby", "newborn", "diaper", "stroller", "pacifier", "bottle feeding", "crib", "nursery"],
+      tags: { es: ["bebe", "maternidad", "crianza", "mamá"], en: ["baby", "momlife", "parenting", "babyessentials"] },
+      boards: {
+        es: ["Mundo bebé", "Básicos de maternidad", "Habitación del bebé", "Ideas para mamás", "Regalos para bebés", "Cuidados del bebé"],
+        en: ["Baby Essentials", "Mom Life", "Nursery Ideas", "New Mom Tips", "Baby Gift Ideas", "Baby Care"]
+      }
+    },
+    {
+      id: "mascotas",
+      keywords: ["perro", "gato", "mascota", "correa", "comedero", "pienso", "arenero", "rascador", "dog", "cat", "pet", "leash", "pet bowl", "litter", "scratcher"],
+      tags: { es: ["mascotas", "perros", "gatos", "amoranimal"], en: ["pets", "doglover", "catlover", "petessentials"] },
+      boards: {
+        es: ["Amor peludo", "Mascotas felices", "Básicos para mascotas", "Mundo perruno", "Gatos felices", "Ideas para mascotas"],
+        en: ["Furry Friends", "Happy Pets", "Pet Essentials", "Dog Life", "Happy Cats", "Pet Ideas"]
+      }
+    },
+    {
+      id: "cocina",
+      keywords: ["sartén", "olla", "cuchillo", "freidora", "freidora de aire", "batidora", "cafetera", "taza", "cocina", "recipiente", "tupper", "plato", "vaso", "robot de cocina", "horno", "tostadora", "utensilio", "pan", "pot", "knife", "air fryer", "blender", "coffee maker", "mug", "kitchen", "food container", "plate", "oven", "toaster", "cookware", "utensil"],
+      tags: { es: ["cocina", "recetas", "cocinaencasa", "menaje"], en: ["kitchen", "kitchengadgets", "homecooking", "foodie"] },
+      boards: {
+        es: ["Cocina práctica", "Básicos de cocina", "Recetas fáciles", "Cocina con estilo", "Gadgets de cocina", "Cocina organizada"],
+        en: ["Kitchen Essentials", "Kitchen Gadgets", "Easy Recipes", "Stylish Kitchen", "Organized Kitchen", "Home Cooking"]
+      }
+    },
+    {
+      id: "tecnologia",
+      keywords: ["auricular", "cascos", "móvil", "smartphone", "cargador", "cable", "tablet", "portátil", "ordenador", "altavoz", "smartwatch", "cámara", "teclado", "ratón", "bluetooth", "usb", "inalámbrico", "power bank", "batería externa", "gadget", "consola", "headphone", "earbuds", "phone", "charger", "laptop", "computer", "speaker", "camera", "keyboard", "mouse", "wireless", "console"],
+      tags: { es: ["tecnologia", "gadgets", "tech", "novedades"], en: ["tech", "gadgets", "techgadgets", "musthavetech"] },
+      boards: {
+        es: ["Gadgets útiles", "Tecnología diaria", "Escritorio ideal", "Tech favorito", "Regalos tecnológicos", "Accesorios para móvil"],
+        en: ["Useful Gadgets", "Everyday Tech", "Desk Setup", "Tech Favorites", "Tech Gift Ideas", "Phone Accessories"]
+      }
+    },
+    {
+      id: "deporte",
+      keywords: ["yoga", "esterilla", "pesa", "mancuerna", "fitness", "gimnasio", "deporte", "deportivo", "running", "correr", "proteína", "banda elástica", "entrenamiento", "mallas", "bicicleta", "ciclismo", "pádel", "tenis", "fútbol", "natación", "senderismo", "mat", "dumbbell", "gym", "sport", "sports", "protein", "resistance band", "workout", "leggings", "bike", "cycling", "padel", "tennis", "soccer", "football", "swimming", "hiking"],
+      tags: { es: ["deporte", "fitness", "vidasana", "entrenamiento"], en: ["fitness", "workout", "sports", "healthylifestyle"] },
+      boards: {
+        es: ["Vida activa", "Rutina fitness", "Entreno en casa", "Equipo deportivo", "Aventura deportiva", "Bienestar diario"],
+        en: ["Active Life", "Fitness Routine", "Home Workout", "Sports Gear", "Outdoor Adventures", "Daily Wellness"]
+      }
+    },
+    {
       id: "belleza",
-      keywords: ["crema", "sérum", "serum", "maquillaje", "labial", "skincare", "cream", "makeup", "lipstick", "perfume", "fragancia", "fragrance", "champú", "shampoo", "acondicionador", "conditioner", "uñas", "nail", "facial", "piel", "skin", "rímel", "mascara", "colorete", "blush", "hidratante", "moisturizer", "cosmético", "cosmetic", "brocha", "brush", "secador", "plancha de pelo", "rizador", "cabello", "hair"],
+      keywords: ["crema", "sérum", "serum", "maquillaje", "labial", "skincare", "perfume", "fragancia", "champú", "acondicionador", "uñas", "facial", "piel", "rímel", "colorete", "hidratante", "cosmético", "brocha de maquillaje", "secador", "plancha de pelo", "rizador", "cabello", "cream", "makeup", "lipstick", "fragrance", "shampoo", "conditioner", "nail", "skin", "mascara", "blush", "moisturizer", "cosmetic", "hair dryer", "hair straightener", "hair"],
       tags: { es: ["belleza", "skincare", "cuidadodelapiel", "maquillaje"], en: ["beauty", "skincare", "makeup", "selfcare"] },
       boards: {
         es: ["Belleza que enamora", "Rutina de skincare", "Básicos de belleza", "Glow natural", "Mi neceser ideal", "Autocuidado diario"],
@@ -341,8 +426,17 @@ window.SE_TEMPLATES = {
       }
     },
     {
+      id: "joyeria",
+      keywords: ["collar", "pulsera", "anillo", "pendiente", "joya", "joyería", "reloj", "oro", "plata", "necklace", "bracelet", "ring", "earring", "jewelry", "jewellery", "watch", "gold", "silver"],
+      tags: { es: ["joyas", "accesorios", "joyeria", "detalles"], en: ["jewelry", "accessories", "jewelrylover", "giftideas"] },
+      boards: {
+        es: ["Joyas con estilo", "Accesorios favoritos", "Detalles que brillan", "Joyas para regalar", "Relojes con estilo", "Joyería delicada"],
+        en: ["Jewelry Love", "Favorite Accessories", "Little Sparkles", "Jewelry Gift Ideas", "Stylish Watches", "Dainty Jewelry"]
+      }
+    },
+    {
       id: "moda",
-      keywords: ["vestido", "dress", "camisa", "shirt", "blusa", "blouse", "pantalón", "pants", "jeans", "vaqueros", "falda", "skirt", "chaqueta", "jacket", "abrigo", "coat", "zapato", "shoe", "zapatilla", "sneaker", "bolso", "bag", "handbag", "sandalia", "sandal", "bota", "boot", "jersey", "sweater", "camiseta", "t-shirt", "ropa", "clothing", "moda", "fashion", "cinturón", "belt", "gafas de sol", "sunglasses"],
+      keywords: ["vestido", "camisa", "blusa", "pantalón", "vaqueros", "falda", "chaqueta", "abrigo", "zapato", "zapatilla", "bolso", "sandalia", "bota", "jersey", "camiseta", "ropa", "moda", "cinturón", "gafas de sol", "bufanda", "dress", "shirt", "blouse", "pants", "jeans", "skirt", "jacket", "coat", "shoe", "sneaker", "handbag", "purse", "sandal", "boot", "sweater", "t-shirt", "clothing", "fashion", "belt", "sunglasses", "scarf"],
       tags: { es: ["moda", "estilo", "outfit", "lookdeldia"], en: ["fashion", "style", "ootd", "outfitideas"] },
       boards: {
         es: ["Looks que inspiran", "Armario cápsula", "Estilo diario", "Moda atemporal", "Outfits de temporada", "Básicos de armario"],
@@ -350,74 +444,56 @@ window.SE_TEMPLATES = {
       }
     },
     {
-      id: "joyeria",
-      keywords: ["collar", "necklace", "pulsera", "bracelet", "anillo", "ring", "pendiente", "earring", "joya", "jewelry", "jewellery", "reloj", "watch", "oro", "gold", "plata", "silver"],
-      tags: { es: ["joyas", "accesorios", "joyeria", "detalles"], en: ["jewelry", "accessories", "jewelrylover", "giftideas"] },
+      id: "papeleria",
+      keywords: ["cuaderno", "libreta", "agenda", "bolígrafo", "rotulador", "lápiz", "papelería", "oficina", "escritorio", "archivador", "planner", "notebook", "journal", "pen", "marker", "pencil", "stationery", "office", "desk"],
+      tags: { es: ["papeleria", "organizacion", "oficina", "estudio"], en: ["stationery", "planner", "officesupplies", "studygram"] },
       boards: {
-        es: ["Joyas con estilo", "Accesorios favoritos", "Detalles que brillan", "Ideas para regalar"],
-        en: ["Jewelry Love", "Favorite Accessories", "Little Sparkles", "Gift Ideas"]
+        es: ["Papelería bonita", "Oficina organizada", "Ideas para estudiar", "Escritorio inspirador", "Planificación diaria", "Vuelta al cole"],
+        en: ["Cute Stationery", "Organized Office", "Study Ideas", "Desk Inspiration", "Daily Planning", "Back to School"]
+      }
+    },
+    {
+      id: "jardin",
+      keywords: ["jardín", "jardinería", "maceta", "planta", "huerto", "terraza", "balcón", "riego", "manguera", "barbacoa", "garden", "gardening", "planter", "plant", "patio", "balcony", "hose", "bbq", "grill", "outdoor"],
+      tags: { es: ["jardin", "plantas", "terraza", "jardineria"], en: ["garden", "gardening", "plants", "outdoorliving"] },
+      boards: {
+        es: ["Jardín soñado", "Terrazas con encanto", "Plantas y macetas", "Huerto en casa", "Vida en exteriores", "Ideas de jardinería"],
+        en: ["Dream Garden", "Patio Ideas", "Plants and Pots", "Home Veggie Garden", "Outdoor Living", "Gardening Ideas"]
+      }
+    },
+    {
+      id: "viaje",
+      keywords: ["maleta", "mochila", "viaje", "neceser", "equipaje", "almohada de viaje", "organizador de maleta", "suitcase", "backpack", "travel", "luggage", "carry-on", "packing cubes", "toiletry bag"],
+      tags: { es: ["viajes", "viajar", "equipaje", "viajero"], en: ["travel", "travelessentials", "packing", "wanderlust"] },
+      boards: {
+        es: ["Básicos de viaje", "Maleta perfecta", "Viajar ligero", "Ideas para viajar", "Escapadas de finde", "Mochila de aventura"],
+        en: ["Travel Essentials", "Packing Tips", "Travel Light", "Travel Ideas", "Weekend Getaways", "Adventure Backpack"]
+      }
+    },
+    {
+      id: "coche",
+      keywords: ["coche", "automóvil", "moto", "soporte para coche", "aspiradora de coche", "car", "vehicle", "motorcycle", "car mount", "dashcam", "car vacuum"],
+      tags: { es: ["coche", "motor", "accesoriosparacoche", "conducir"], en: ["car", "caraccessories", "carlife", "roadtrip"] },
+      boards: {
+        es: ["Accesorios para coche", "Coche organizado", "Viajes en coche", "Mundo motor", "Coche siempre limpio", "Ideas para conductores"],
+        en: ["Car Accessories", "Organized Car", "Road Trip Ideas", "Car Life", "Clean Car Tips", "Gifts for Drivers"]
       }
     },
     {
       id: "hogar",
-      keywords: ["lámpara", "lamp", "cojín", "cushion", "pillow", "manta", "blanket", "decoración", "decor", "jarrón", "vase", "vela", "candle", "alfombra", "rug", "cortina", "curtain", "espejo", "mirror", "estantería", "shelf", "organizador", "organizer", "sábana", "sheet", "toalla", "towel", "hogar", "home", "salón", "dormitorio", "bedroom", "baño", "bathroom", "mueble", "furniture"],
+      keywords: ["lámpara", "cojín", "manta", "decoración", "jarrón", "vela", "alfombra", "cortina", "espejo", "estantería", "organizador", "sábana", "toalla", "hogar", "salón", "dormitorio", "baño", "mueble", "lamp", "cushion", "pillow", "blanket", "decor", "vase", "candle", "rug", "curtain", "mirror", "shelf", "organizer", "sheet", "towel", "home", "bedroom", "bathroom", "furniture"],
       tags: { es: ["hogar", "decoracion", "deco", "hogardulcehogar"], en: ["homedecor", "home", "interiordesign", "cozyhome"] },
       boards: {
-        es: ["Hogar con encanto", "Ideas de decoración", "Rincones acogedores", "Casa en orden", "Deco minimalista"],
-        en: ["Cozy Home", "Home Decor Ideas", "Cozy Corners", "Organized Home", "Minimalist Decor"]
-      }
-    },
-    {
-      id: "cocina",
-      keywords: ["sartén", "pan", "olla", "pot", "cuchillo", "knife", "freidora", "air fryer", "batidora", "blender", "cafetera", "coffee", "taza", "mug", "cocina", "kitchen", "recipiente", "container", "tupper", "plato", "plate", "vaso", "glass", "robot de cocina", "horno", "oven", "tostadora", "toaster"],
-      tags: { es: ["cocina", "recetas", "cocinaencasa", "menaje"], en: ["kitchen", "kitchengadgets", "homecooking", "foodie"] },
-      boards: {
-        es: ["Cocina práctica", "Básicos de cocina", "Recetas fáciles", "Cocina con estilo"],
-        en: ["Kitchen Essentials", "Kitchen Gadgets", "Easy Recipes", "Stylish Kitchen"]
-      }
-    },
-    {
-      id: "tecnologia",
-      keywords: ["auricular", "headphone", "earbuds", "cascos", "móvil", "phone", "smartphone", "cargador", "charger", "cable", "tablet", "portátil", "laptop", "altavoz", "speaker", "smartwatch", "cámara", "camera", "teclado", "keyboard", "ratón", "mouse", "bluetooth", "usb", "inalámbrico", "wireless", "power bank", "batería", "gadget", "led"],
-      tags: { es: ["tecnologia", "gadgets", "tech", "novedades"], en: ["tech", "gadgets", "techgadgets", "musthavetech"] },
-      boards: {
-        es: ["Gadgets útiles", "Tecnología diaria", "Escritorio ideal", "Tech favorito"],
-        en: ["Useful Gadgets", "Everyday Tech", "Desk Setup", "Tech Favorites"]
-      }
-    },
-    {
-      id: "fitness",
-      keywords: ["yoga", "esterilla", "mat", "pesa", "dumbbell", "mancuerna", "fitness", "gym", "gimnasio", "deporte", "sport", "running", "correr", "botella", "bottle", "proteína", "protein", "banda elástica", "resistance band", "entrenamiento", "workout", "leggings", "mallas"],
-      tags: { es: ["fitness", "vidasana", "deporte", "entrenamiento"], en: ["fitness", "workout", "healthylifestyle", "gymlife"] },
-      boards: {
-        es: ["Vida activa", "Rutina fitness", "Entreno en casa", "Bienestar diario"],
-        en: ["Active Life", "Fitness Routine", "Home Workout", "Daily Wellness"]
-      }
-    },
-    {
-      id: "bebe",
-      keywords: ["bebé", "baby", "infantil", "kids", "niño", "niña", "child", "juguete", "toy", "pañal", "diaper", "carrito de bebé", "stroller", "chupete", "pacifier", "biberón"],
-      tags: { es: ["bebe", "maternidad", "crianza", "mamá"], en: ["baby", "momlife", "parenting", "babyessentials"] },
-      boards: {
-        es: ["Mundo bebé", "Básicos de maternidad", "Ideas para peques", "Juego y aprendizaje"],
-        en: ["Baby Essentials", "Mom Life", "Kids Ideas", "Play and Learn"]
-      }
-    },
-    {
-      id: "mascotas",
-      keywords: ["perro", "dog", "gato", "cat", "mascota", "pet", "correa", "leash", "collar para perro", "comedero", "bowl", "cama para", "pienso", "arenero"],
-      tags: { es: ["mascotas", "perros", "gatos", "amoranimal"], en: ["pets", "doglover", "catlover", "petessentials"] },
-      boards: {
-        es: ["Amor peludo", "Mascotas felices", "Básicos para mascotas"],
-        en: ["Furry Friends", "Happy Pets", "Pet Essentials"]
+        es: ["Hogar con encanto", "Ideas de decoración", "Rincones acogedores", "Casa en orden", "Deco minimalista", "Dormitorio de ensueño"],
+        en: ["Cozy Home", "Home Decor Ideas", "Cozy Corners", "Organized Home", "Minimalist Decor", "Dreamy Bedroom"]
       }
     }
   ],
 
-  /* Tableros genéricos cuando no se reconoce la categoría */
+  /* Tableros genéricos: solo si no se reconoce ninguna categoría */
   genericBoards: {
-    es: ["Hallazgos favoritos", "Ideas que inspiran", "Lista de deseos", "Imprescindibles", "Ideas para regalar", "Estilo de vida"],
-    en: ["Favorite Finds", "Inspiring Ideas", "Wish List", "Must-Haves", "Gift Ideas", "Lifestyle Inspiration"]
+    es: ["Hallazgos favoritos", "Lista de deseos", "Ideas para regalar", "Imprescindibles", "Compras útiles", "Mis recomendados"],
+    en: ["Favorite Finds", "Wish List", "Gift Ideas", "Must-Haves", "Useful Buys", "My Recommendations"]
   },
 
   /* Palabras que no se convierten en hashtags */

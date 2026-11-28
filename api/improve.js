@@ -116,6 +116,28 @@ function translateMessages(body) {
   ];
 }
 
+function boardsMessages(body) {
+  const product = body.product || {};
+  const language = body.lang === "en" ? "inglés" : "español";
+  const data = {
+    nombre: str(product.name, 300),
+    descripcion: str(product.desc, 1000),
+    caracteristicas: (Array.isArray(product.features) ? product.features : []).slice(0, 12).map((f) => str(String(f), 300))
+  };
+  return [
+    {
+      role: "system",
+      content:
+        "Eres experta en Pinterest. Sugiere nombres de tablero donde encajaría este producto concreto. " +
+        "Básate en qué es el producto, para qué sirve y quién lo usa (según nombre, descripción y características). " +
+        "No uses temas genéricos como decoración u hogar salvo que el producto sea de ese tipo. " +
+        `Exactamente 6 nombres, de 3 palabras como máximo cada uno, en ${language}, atractivos y buscables, sin hashtags ni emojis. ` +
+        'Responde solo con JSON: {"boards": ["...", "...", "...", "...", "...", "..."]}'
+    },
+    { role: "user", content: JSON.stringify(data) }
+  ];
+}
+
 function postsMessages(body) {
   const product = body.product || {};
   const settings = body.settings || {};
@@ -144,7 +166,7 @@ function postsMessages(body) {
     `Coloca el aviso en una línea propia JUSTO DESPUÉS de la descripción del producto y ANTES del enlace. Nunca lo pongas al final.`,
     `Devuelve exactamente los mismos campos que tiene cada borrador.`,
     `No inventes precios, descuentos, garantías ni afirmaciones médicas. Usa solo los datos dados.`,
-    `Además propone 5 nombres de tablero de Pinterest de 3 palabras como máximo, en el mismo idioma.`,
+    `Además propone 6 nombres de tablero de Pinterest de 3 palabras como máximo, en el mismo idioma, basados en qué es el producto real, para qué sirve y quién lo usa (nada genérico como decoración u hogar si el producto no es de eso).`,
     `Responde solo con JSON: {"posts": {${networks.map((n) => `"${n}": {${Object.keys(drafts[n]).map((f) => `"${f}": "..."`).join(", ")}}`).join(", ")}}, "boards": ["..."]}`
   ].join("\n");
 
@@ -204,6 +226,12 @@ module.exports = async function handler(req, res) {
         description: str(out.description, 1000),
         features: (Array.isArray(out.features) ? out.features : []).slice(0, 12).map((f) => str(String(f), 300))
       });
+    }
+
+    if (body.mode === "boards") {
+      const out = await askOpenAI(boardsMessages(body), 300, 0.7);
+      const boards = (Array.isArray(out.boards) ? out.boards : []).slice(0, 8).map((b) => str(String(b), 60));
+      return send(res, 200, { boards });
     }
 
     if (body.mode === "posts") {
